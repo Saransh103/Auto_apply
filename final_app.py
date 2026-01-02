@@ -95,12 +95,14 @@ def generate_mail(jd_text, resume, email=None, remark=None, edit=False):
                     email=email,
                     jd=jd_text,
                     resume=resume,
-                    remark=remark
+                    remark=remark,
+                    json_format=st.secrets["json_format"]
                 )
             else:
                 prompt = st.secrets["Email_generator"].format(
                     jd=jd_text,
-                    resume=resume
+                    resume=resume,
+                    json_format=st.secrets["json_format"]
                 )
 
         except Exception as e:
@@ -112,6 +114,7 @@ def generate_mail(jd_text, resume, email=None, remark=None, edit=False):
         response = call_llm(prompt)
 
         if not response or "❌" in response:
+            print("response nahi bana LLm se aaya hai ")
             return f"❌ ERROR: LLM failed to generate email.\n{response}"
 
         return response
@@ -326,7 +329,7 @@ if st.session_state.get("authentication_status"):
                                     # Try parsing JSON from LLM
                                     import json
                                     try:
-                                        email_json = json.loads(response)
+                                        email_json = response
                                         state.email_body = email_json.get("body", "")
                                         state.email_subject = email_json.get("subject", "")
                                         state.email_to = email_json.get("mailto", "")
@@ -404,7 +407,7 @@ if st.session_state.get("authentication_status"):
                             else:
                                 import json
                                 try:
-                                    updated_json = json.loads(updated_res)
+                                    updated_json = updated_res
                                     state.email_body = updated_json.get("body", "")
                                     state.email_subject = updated_json.get("subject", "")
                                     state.email_to = updated_json.get("mailto", "")
